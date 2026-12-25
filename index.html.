@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CLIPORA</title>
+<meta name="theme-color" content="#111827">
+<style>
+:root{--navy:#111827;--navy2:#1b2436;--cream:#F4EFE7;--terra:#DC6B35;--gold:#F2B84B;--muted:#9aa3b5}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Arial,sans-serif;background:var(--navy);color:var(--cream);line-height:1.5;padding:20px;max-width:640px;margin:0 auto}
+h1{font-size:1.9rem;font-weight:800;letter-spacing:.06em;margin:18px 0 4px}
+h1 span{background:linear-gradient(90deg,var(--terra),var(--gold));-webkit-background-clip:text;background-clip:text;color:transparent}
+.tag{color:var(--muted);margin-bottom:22px}
+.card{background:var(--navy2);border:1px solid rgba(244,239,231,.08);border-radius:20px;padding:18px;margin-bottom:16px}
+label{display:block;font-size:.85rem;color:var(--muted);margin:10px 0 6px}
+input{width:100%;padding:13px 14px;border-radius:12px;border:1px solid rgba(244,239,231,.15);background:rgba(244,239,231,.06);color:var(--cream);font-size:1rem}
+.row{display:flex;gap:10px}
+.row>div{flex:1}
+button{width:100%;margin-top:14px;padding:14px;border:0;border-radius:999px;font-weight:700;font-size:1rem;color:#fff;background:linear-gradient(135deg,var(--terra),#e98a4a);cursor:pointer}
+button.small{width:auto;margin:0;padding:8px 14px;font-size:.85rem;background:rgba(244,239,231,.1)}
+.note{font-size:.82rem;color:var(--gold);margin-top:10px}
+.clip{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 0;border-bottom:1px solid rgba(244,239,231,.08)}
+.clip:last-child{border-bottom:0}
+.clip b{display:block}
+.clip small{color:var(--muted)}
+.empty{color:var(--muted);text-align:center;padding:14px}
+.video{width:100%;aspect-ratio:16/9;border:0;border-radius:14px;margin-top:12px;background:#000}
+</style>
+</head>
+<body>
+<h1>CLIP<span>ORA</span></h1>
+<p class="tag">Make Every Moment Matter</p>
+
+<div class="card">
+<label for="url">Link video YouTube</label>
+<input id="url" type="url" placeholder="https://www.youtube.com/watch?v=...">
+<button id="load">Muat video</button>
+<div id="player"></div>
+</div>
+
+<div class="card">
+<label for="title">Judul klip</label>
+<input id="title" type="text" placeholder="Contoh: Bagian paling lucu">
+<div class="row">
+<div><label for="start">Mulai (detik)</label><input id="start" type="number" min="0" placeholder="60"></div>
+<div><label for="end">Selesai (detik)</label><input id="end" type="number" min="0" placeholder="95"></div>
+</div>
+<button id="add">Simpan klip</button>
+<p class="note">Pemotongan otomatis oleh AI belum aktif. Butuh server, jadi untuk sekarang klip ditandai manual.</p>
+</div>
+
+<div class="card">
+<b>Klip tersimpan</b>
+<div id="list"></div>
+</div>
+
+<script>
+(function(){
+ var KEY='clipora_clips', clips=[], vid='';
+ var $=function(i){return document.getElementById(i)};
+ try{clips=JSON.parse(localStorage.getItem(KEY)||'[]')}catch(e){clips=[]}
+ function getId(u){
+  var m=u.match(/(?:v=|youtu\.be\/|shorts\/|embed\/)([A-Za-z0-9_-]{11})/);
+  return m?m[1]:'';
+ }
+ function embed(id,s,e){
+  var q='?rel=0&playsinline=1'+(s!=null?'&start='+s:'')+(e?'&end='+e+'&autoplay=1':'');
+  $('player').innerHTML='<iframe class="video" src="https://www.youtube.com/embed/'+id+q+'" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>';
+ }
+ function save(){localStorage.setItem(KEY,JSON.stringify(clips))}
+ function render(){
+  var box=$('list');
+  if(!clips.length){box.innerHTML='<p class="empty">Belum ada klip.</p>';return}
+  box.innerHTML='';
+  clips.forEach(function(c,i){
+   var d=document.createElement('div');d.className='clip';
+   var t=document.createElement('div');
+   var b=document.createElement('b');b.textContent=c.title;
+   var s=document.createElement('small');s.textContent=c.start+' - '+c.end+' detik';
+   t.appendChild(b);t.appendChild(s);
+   var play=document.createElement('button');play.className='small';play.textContent='Putar';
+   play.onclick=function(){embed(c.id,c.start,c.end);window.scrollTo(0,0)};
+   var del=document.createElement('button');del.className='small';del.textContent='Hapus';
+   del.onclick=function(){clips.splice(i,1);save();render()};
+   var r=document.createElement('div');r.style.display='flex';r.style.gap='8px';
+   r.appendChild(play);r.appendChild(del);
+   d.appendChild(t);d.appendChild(r);box.appendChild(d);
+  });
+ }
+ $('load').onclick=function(){
+  var id=getId($('url').value.trim());
+  if(!id){alert('Link YouTube tidak dikenali.');return}
+  vid=id;embed(id);
+ };
+ $('add').onclick=function(){
+  var s=parseInt($('start').value,10),e=parseInt($('end').value,10),t=$('title').value.trim()||'Klip tanpa judul';
+  if(!vid){alert('Muat video dulu.');return}
+  if(isNaN(s)||isNaN(e)||e<=s){alert('Isi waktu mulai dan selesai dengan benar.');return}
+  clips.unshift({id:vid,title:t,start:s,end:e});
+  save();render();
+  $('title').value='';$('start').value='';$('end').value='';
+ };
+ render();
+})();
+</script>
+</body>
+</html>

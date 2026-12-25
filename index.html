@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CLIPORA - Make Every Moment Matter</title>
+<style>
+:root{--navy:#111827;--cream:#F4EFE7;--terra:#DC6B35;--gold:#F2B84B;}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:system-ui,-apple-system,sans-serif;background:var(--cream);color:var(--navy);line-height:1.5}
+header{background:var(--navy);color:var(--cream);padding:14px 20px;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:10}
+.logo{font-weight:800;font-size:22px;letter-spacing:2px;color:var(--gold)}
+.lang button{background:none;border:1px solid var(--gold);color:var(--gold);padding:6px 12px;border-radius:20px;cursor:pointer;font-weight:600}
+.lang button.on{background:var(--gold);color:var(--navy)}
+.hero{background:var(--navy);color:var(--cream);text-align:center;padding:60px 20px 70px}
+.hero h1{font-size:34px;margin-bottom:10px}
+.hero h1 span{color:var(--terra)}
+.hero p{opacity:.85;max-width:520px;margin:0 auto 26px}
+.box{display:flex;gap:8px;max-width:560px;margin:0 auto;flex-wrap:wrap}
+.box input{flex:1;min-width:200px;padding:14px;border-radius:12px;border:none;font-size:16px}
+.btn{background:var(--terra);color:#fff;border:none;padding:14px 22px;border-radius:12px;font-weight:700;font-size:16px;cursor:pointer}
+.btn:active{transform:scale(.97)}
+section{padding:44px 20px;max-width:900px;margin:0 auto}
+h2{font-size:26px;margin-bottom:18px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}
+.card{background:#fff;border-radius:16px;padding:18px;border-top:4px solid var(--terra);box-shadow:0 2px 8px rgba(0,0,0,.06)}
+.card h3{margin-bottom:6px}
+.card .btn{margin-top:10px;padding:10px 16px;font-size:14px}
+video{width:100%;border-radius:14px;background:#000;margin-bottom:12px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:8px 0}
+.row input[type=range]{flex:1;min-width:140px}
+.note{background:var(--gold);color:var(--navy);padding:12px 16px;border-radius:12px;margin:14px 0;font-size:14px}
+footer{background:var(--navy);color:var(--cream);text-align:center;padding:24px;font-size:14px}
+</style>
+</head>
+<body>
+<header>
+<div class="logo">CLIPORA</div>
+<div class="lang"><button id="bID" class="on" onclick="setLang('id')">ID</button> <button id="bEN" onclick="setLang('en')">EN</button></div>
+</header>
+<div class="hero">
+<h1 data-k="h1">Make Every Moment <span>Matter</span></h1>
+<p data-k="sub">Tempel link video, atau upload file, lalu potong jadi klip pendek.</p>
+<div class="box">
+<input id="url" type="url" data-p="ph" placeholder="Tempel link video di sini">
+<button class="btn" onclick="loadUrl()" data-k="go">Mulai</button>
+</div>
+</div>
+<section>
+<h2 data-k="h2a">Editor Klip</h2>
+<video id="vid" controls playsinline></video>
+<div class="row"><input type="file" id="file" accept="video/*"></div>
+<div class="note" data-k="note">Link YouTube dan TikTok tidak bisa diputar langsung di sini. Pakai link file video (.mp4) atau upload dari iPhone.</div>
+<div class="row"><label data-k="st">Mulai</label><input type="range" id="s" min="0" max="100" value="0"><span id="sv">0:00</span></div>
+<div class="row"><label data-k="en">Selesai</label><input type="range" id="e" min="0" max="100" value="100"><span id="ev">0:00</span></div>
+<div class="row">
+<button class="btn" onclick="playClip()" data-k="pv">Putar Klip</button>
+<button class="btn" onclick="setSpeed()" data-k="sp">Kecepatan</button>
+<button class="btn" onclick="snap()" data-k="sn">Ambil Gambar</button>
+<button class="btn" onclick="saveClip()" data-k="sv2">Simpan Klip</button>
+</div>
+<canvas id="cv" style="display:none"></canvas>
+</section>
+<section>
+<h2 data-k="h2b">Tools AI</h2>
+<div class="grid">
+<div class="card"><h3 data-k="t1">Auto Highlight</h3><p data-k="d1">AI cari momen terbaik.</p><button class="btn" onclick="soon()" data-k="soon">Segera hadir</button></div>
+<div class="card"><h3 data-k="t2">Auto Subtitle</h3><p data-k="d2">Teks otomatis dari suara.</p><button class="btn" onclick="soon()" data-k="soon2">Segera hadir</button></div>
+<div class="card"><h3 data-k="t3">Reframe 9:16</h3><p data-k="d3">Ubah ke format vertikal.</p><button class="btn" onclick="soon()" data-k="soon3">Segera hadir</button></div>
+<div class="card"><h3 data-k="t4">Hapus Hening</h3><p data-k="d4">Buang jeda yang panjang.</p><button class="btn" onclick="soon()" data-k="soon4">Segera hadir</button></div>
+</div>
+</section>
+<footer>CLIPORA - Make Every Moment Matter</footer>
+<script>
+const T={
+id:{sub:'Tempel link video, atau upload file, lalu potong jadi klip pendek.',ph:'Tempel link video (.mp4) di sini',go:'Mulai',h2a:'Editor Klip',note:'Link YouTube dan TikTok tidak bisa diputar langsung di sini. Pakai link file video (.mp4) atau upload dari iPhone.',st:'Mulai',en:'Selesai',pv:'Putar Klip',sp:'Kecepatan',sn:'Ambil Gambar',sv2:'Simpan Klip',h2b:'Tools AI',t1:'Auto Highlight',d1:'AI cari momen terbaik.',t2:'Auto Subtitle',d2:'Teks otomatis dari suara.',t3:'Reframe 9:16',d3:'Ubah ke format vertikal.',t4:'Hapus Hening',d4:'Buang jeda yang panjang.',soon:'Segera hadir',soon2:'Segera hadir',soon3:'Segera hadir',soon4:'Segera hadir',msg:'Fitur AI ini segera hadir.',nov:'Muat video dulu.'},
+en:{sub:'Paste a video link, or upload a file, then cut it into short clips.',ph:'Paste a video link (.mp4) here',go:'Start',h2a:'Clip Editor',note:'YouTube and TikTok links cannot play directly here. Use a direct video file link (.mp4) or upload from your iPhone.',st:'Start',en:'End',pv:'Play Clip',sp:'Speed',sn:'Capture Frame',sv2:'Save Clip',h2b:'AI Tools',t1:'Auto Highlight',d1:'AI finds the best moments.',t2:'Auto Subtitle',d2:'Automatic text from speech.',t3:'Reframe 9:16',d3:'Convert to vertical format.',t4:'Remove Silence',d4:'Cut out long pauses.',soon:'Coming soon',soon2:'Coming soon',soon3:'Coming soon',soon4:'Coming soon',msg:'This AI feature is coming soon.',nov:'Load a video first.'}
+};
+let L='id';
+function setLang(l){
+L=l;document.documentElement.lang=l;
+document.getElementById('bID').className=l==='id'?'on':'';
+document.getElementById('bEN').className=l==='en'?'on':'';
+document.querySelectorAll('[data-k]').forEach(el=>{const k=el.dataset.k;if(T[l][k])el.textContent=T[l][k];});
+document.querySelectorAll('[data-p]').forEach(el=>{el.placeholder=T[l][el.dataset.p];});
+}
+const v=document.getElementById('vid'),s=document.getElementById('s'),e=document.getElementById('e');
+function fmt(t){const m=Math.floor(t/60),x=Math.floor(t%60);return m+':'+(x<10?'0':'')+x;}
+function ready(){if(!v.src){alert(T[L].nov);return false;}return true;}
+v.addEventListener('loadedmetadata',()=>{
+s.max=e.max=v.duration;s.value=0;e.value=v.duration;
+document.getElementById('sv').textContent=fmt(0);
+document.getElementById('ev').textContent=fmt(v.duration);
+});
+s.oninput=()=>document.getElementById('sv').textContent=fmt(+s.value);
+e.oninput=()=>document.getElementById('ev').textContent=fmt(+e.value);
+document.getElementById('file').onchange=ev=>{
+const f=ev.target.files[0];if(f)v.src=URL.createObjectURL(f);
+};
+function loadUrl(){
+const u=document.getElementById('url').value.trim();
+if(u){v.src=u;v.load();}
+}
+function playClip(){
+if(!ready())return;
+v.currentTime=+s.value;v.play();
+const chk=setInterval(()=>{
+if(v.currentTime>=+e.value||v.paused){v.pause();clearInterval(chk);}
+},100);
+}
+let spd=1;
+function setSpeed(){
+spd=spd===1?1.5:spd===1.5?2:spd===2?0.5:1;
+v.playbackRate=spd;
+}
+function snap(){
+if(!ready())return;
+const c=document.getElementById('cv');
+c.width=v.videoWidth;c.height=v.videoHeight;
+c.getContext('2d').drawImage(v,0,0);
+const a=document.createElement('a');
+a.href=c.toDataURL('image/png');a.download='clipora-frame.png';a.click();
+}
+function saveClip(){
+if(!ready())return;
+const st=v.captureStream?v:null;
+if(!st){alert('Browser belum mendukung.');return;}
+const stream=v.captureStream();
+const rec=new MediaRecorder(stream);
+const parts=[];
+rec.ondataavailable=x=>parts.push(x.data);
+rec.onstop=()=>{
+const b=new Blob(parts,{type:'video/webm'});
+const a=document.createElement('a');
+a.href=URL.createObjectURL(b);a.download='clipora-clip.webm';a.click();
+};
+v.currentTime=+s.value;
+rec.start();v.play();
+const chk=setInterval(()=>{
+if(v.currentTime>=+e.value||v.paused){v.pause();rec.stop();clearInterval(chk);}
+},100);
+}
+function soon(){alert(T[L].msg);}
+setLang('id');
+</script>
+</body>
+</html>
